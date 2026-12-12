@@ -453,7 +453,7 @@ export const engineV04Exp = {
             workforceModel: "SPLIT_THROTTLE", // "SPLIT_THROTTLE" (Candidato A) | "DIRECT_STAFFING" (Candidato B)
             enforceLifeSupport: true,
             simulation: {
-                hours: 48,
+                hours: 168,
                 stepMinutes: 15,
                 acceleration: 1.0,
                 corruption: 0.0
@@ -483,10 +483,6 @@ export const engineV04Exp = {
                 creditCostPerActiveDronePerHour: 2.5
             },
             drones: {
-                activeProjects: [
-                    { id: "proj-1", buildingKey: "HOUSING", remainingEffortSec: 3600, assignedDrones: 3 },
-                    { id: "proj-2", buildingKey: "POWER_PLANT", remainingEffortSec: 2400, assignedDrones: 2 }
-                ]
             },
             levels,
             usageRatios,
