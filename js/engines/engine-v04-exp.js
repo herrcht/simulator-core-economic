@@ -483,6 +483,7 @@ export const engineV04Exp = {
                 creditCostPerActiveDronePerHour: 2.5
             },
             drones: {
+                activeProjects: []
             },
             levels,
             usageRatios,
