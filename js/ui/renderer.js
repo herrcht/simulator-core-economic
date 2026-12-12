@@ -10,6 +10,7 @@ import { STARTER_BUILDINGS_V02 } from "../engines/engine-v02.js";
 import {
     BUILDINGS_V04,
     STARTER_BUILDINGS_V04,
+    computeAsymmetricFactors,
     computeLifeSupportFloor
 } from "../engines/engine-v04-exp.js";
 
@@ -22,9 +23,9 @@ const RESOURCE_LABELS = {
 
 const MODEL_DESCRIPTIONS = {
     SPLIT_THROTTLE:
-        "Candidato A: Ajuste o % de uso (0–100%) de cada estrutura. O Setor Público preenche vagas primeiro (gerando custo operacional) e a população restante é dividida proporcionalmente entre Mercado e Indústria.",
+        "Candidato A: Ajuste o % de uso (0–125%) de cada estrutura. O Setor Público preenche vagas primeiro e a população restante é dividida proporcionalmente entre Mercado e Indústria. Acima de 100% entra em Overdrive.",
     DIRECT_STAFFING:
-        "Candidato B: Desloque trabalhadores diretamente entre estruturas (0–125% das vagas). Acima de 100% (Overdrive), cada trabalhador extra rende 50% a mais de produção mas consome o dobro (200%) de insumos e energia."
+        "Candidato B: Desloque trabalhadores diretamente entre estruturas (0–125% das vagas). O Setor Público tem prioridade; se faltar população para o Setor Privado, Mercado e Indústria são reduzidos de forma uniforme."
 };
 
 // ============================================================================
@@ -34,7 +35,6 @@ const MODEL_DESCRIPTIONS = {
 function syncInputsFromState(engine, state) {
     const isV04 = engine.id === "v0.4.0-exp";
 
-    // Topbar badge e banner experimental
     const badge = document.getElementById("engine-badge");
     const subtitle = document.getElementById("engine-subtitle");
     const expBanner = document.getElementById("experimental-banner");
@@ -53,7 +53,6 @@ function syncInputsFromState(engine, state) {
         expBanner.classList.add("hidden");
     }
 
-    // Painéis exclusivos da v0.4.0-exp
     document.getElementById("panel-v04-model").classList.toggle("hidden", !isV04);
     document.getElementById("v04-drone-rules").classList.toggle("hidden", !isV04);
     document.getElementById("panel-v04-drones").classList.toggle("hidden", !isV04);
@@ -61,7 +60,6 @@ function syncInputsFromState(engine, state) {
     document.getElementById("wrap-admin-speed").classList.toggle("hidden", isV04);
     document.getElementById("btn-all-100").classList.toggle("hidden", !isV04);
 
-    // Modelo Candidato A vs B (v0.4.0)
     if (isV04) {
         const isSplit = state.workforceModel === "SPLIT_THROTTLE";
         document.getElementById("btn-model-split").classList.toggle("active", isSplit);
@@ -71,7 +69,6 @@ function syncInputsFromState(engine, state) {
         document.getElementById("chk-life-support").checked = !!state.enforceLifeSupport;
     }
 
-    // Labels e steps dependentes de escala (Bilhões vs Unidades)
     const initPopInput = document.getElementById("init-pop");
     const minPopInput = document.getElementById("rule-min-pop");
     const foodPcInput = document.getElementById("rule-food-pc");
@@ -97,10 +94,9 @@ function syncInputsFromState(engine, state) {
         waterPcInput.step = "0.01";
     }
 
-    // Simulação & Starter
     document.getElementById("sim-hours").value = state.simulation.hours;
     document.getElementById("sim-step-minutes").value = state.simulation.stepMinutes;
-    document.getElementById("sim-acceleration").value = String(state.simulation.acceleration);
+
     const accelSelect = document.getElementById("sim-acceleration");
     const accelItemBadge = document.getElementById("sim-acceleration-item");
     accelSelect.value = String(state.simulation.acceleration);
@@ -109,6 +105,7 @@ function syncInputsFromState(engine, state) {
         const itemLabel = selectedOpt?.dataset?.item || `Multiplicador (${state.simulation.acceleration}x)`;
         accelItemBadge.textContent = `Item: ${itemLabel}`;
     }
+
     document.getElementById("sim-corruption").value = state.simulation.corruption;
     initPopInput.value = state.starter.population;
     document.getElementById("init-credits").value = state.starter.credits;
@@ -117,7 +114,6 @@ function syncInputsFromState(engine, state) {
     document.getElementById("init-materials").value = state.starter.materials;
     document.getElementById("init-minerals").value = state.starter.minerals;
 
-    // Regras
     document.getElementById("rule-pop-growth").value = state.rules.basePopGrowthPerHour;
     document.getElementById("rule-pop-decay").value = state.rules.popStarvationDecayPerHour;
     foodPcInput.value = state.rules.foodPerCapitaPerHour;
@@ -134,6 +130,8 @@ function syncInputsFromState(engine, state) {
         document.getElementById("rule-admin-drones").value = state.rules.initialAdminDrones;
         document.getElementById("rule-drone-tw").value = state.rules.energyPerActiveDroneTW;
         document.getElementById("rule-drone-credits").value = state.rules.creditCostPerActiveDronePerHour;
+        document.getElementById("rule-hosp-birth-pen").value = state.rules.hospitalMissingBirthPenalty;
+        document.getElementById("rule-hosp-mort-pen").value = state.rules.hospitalMissingMortalityPenalty;
     }
 }
 
@@ -221,7 +219,7 @@ function renderDroneProjects(engine, state, result) {
 }
 
 // ============================================================================
-// LISTA DE CONSTRUÇÕES (NÍVEL + SLIDER DE USO / OVERDRIVE 125%)
+// LISTA DE CONSTRUÇÕES (NÍVEL + SLIDER DE USO / OVERDRIVE 0%..125%)
 // ============================================================================
 
 function renderBuildingsList(engine, state) {
@@ -247,6 +245,8 @@ function renderBuildingsList(engine, state) {
         }
 
         let sliderHtml = "";
+        let statusBadge = "";
+
         if (isV04 && level > 0) {
             const minFloor = lifeFloor[key] || 0;
             const currentRatio = isDirect
@@ -254,15 +254,21 @@ function renderBuildingsList(engine, state) {
                 : (state.usageRatios[key] ?? 1.0);
             const effectiveRatio = Math.max(currentRatio, minFloor);
             const pct = Math.round(effectiveRatio * 100);
-            const maxPct = isDirect ? 125 : 100;
-            const isOverdrive = isDirect && pct > 100;
+            const factors = computeAsymmetricFactors(effectiveRatio);
 
-            if (isOverdrive) {
+            if (pct === 0) {
+                card.classList.add("building-inactive");
+                statusBadge = `<span class="badge-inactive">Desativada (0%)</span>`;
+            } else if (factors.overdrive) {
                 card.classList.add("overdrive-active");
+                statusBadge = `<span class="badge-overdrive">Overdrive +${pct - 100}%</span>`;
             }
 
-            const overdriveBadge = isOverdrive
-                ? `<span class="badge-overdrive">Overdrive +${pct - 100}%</span>`
+            const overdriveBreakdown = factors.overdrive
+                ? `<div class="overdrive-metrics">
+                    <span class="gain">Ganho: ${(factors.outputFactor * 100).toFixed(1)}%</span>
+                    <span class="cost">Custo / Desgaste: ${(factors.inputFactor * 100).toFixed(1)}%</span>
+                   </div>`
                 : "";
 
             const floorInfo = minFloor > 0
@@ -270,18 +276,21 @@ function renderBuildingsList(engine, state) {
                 : "";
 
             sliderHtml = `
-                <div class="slider-row ${isOverdrive ? "overdrive" : ""}">
-                    <input type="range" min="0" max="${maxPct}" step="5" value="${pct}" data-ratio="${key}" />
-                    <span class="slider-val">${isDirect ? "Ocup." : "Uso"}: ${pct}% ${overdriveBadge}</span>
+                <div class="slider-row ${factors.overdrive ? "overdrive" : ""}">
+                    <input type="range" min="0" max="125" step="1" value="${pct}" data-ratio="${key}" />
+                    <span class="slider-val">${isDirect ? "Ocup." : "Uso"}: ${pct}%</span>
                 </div>
+                ${overdriveBreakdown}
                 ${floorInfo}
             `;
+        } else if (isV04 && level === 0) {
+            card.classList.add("building-inactive");
         }
 
         card.innerHTML = `
             <div class="building-header">
                 <div class="b-title-wrap">
-                    <div class="b-name">${spec.label} ${sectorBadge}</div>
+                    <div class="b-name">${spec.label} ${sectorBadge} ${statusBadge}</div>
                     <div class="b-meta"><code>${key}</code></div>
                 </div>
                 <input type="number" min="0" max="50" value="${level}" data-level="${key}" />
@@ -336,7 +345,8 @@ function renderKpis(engine, state, result) {
         ? ((last.population - first.population) / first.population) * 100
         : 0;
 
-    const birthBoost = isV04 ? (1 + result.demographicsFinal.birthBonus) : 1.0;
+    const birthMod = isV04 ? result.demographicsFinal.birthModifier : 0;
+    const birthBoost = Math.max(0, 1 + birthMod);
     const effectiveHourly = state.rules.basePopGrowthPerHour * birthBoost;
     const growth6hPct = (Math.pow(1 + effectiveHourly, 6) - 1) * 100;
     const growth24hPct = (Math.pow(1 + effectiveHourly, 24) - 1) * 100;
@@ -352,6 +362,8 @@ function renderKpis(engine, state, result) {
 
     const wfFinal = result.workforceFinal;
     const energy = result.energy;
+    const hospModPct = (birthMod * 100).toFixed(0);
+    const hospModSign = birthMod >= 0 ? "+" : "";
 
     const kpis = [
         {
@@ -364,9 +376,9 @@ function renderKpis(engine, state, result) {
             label: "Cresc. Nominal (Moral 75)",
             value: `+${growth6hPct.toFixed(2)}% / 6h`,
             sub: isV04
-                ? `+${growth24hPct.toFixed(2)}%/dia (Hospital +${(result.demographicsFinal.birthBonus * 100).toFixed(0)}%)`
+                ? `+${growth24hPct.toFixed(2)}%/dia (Saúde ${hospModSign}${hospModPct}%)`
                 : `+${growth24hPct.toFixed(2)}%/dia (${(state.rules.basePopGrowthPerHour * 100).toFixed(2)}%/h)`,
-            cls: "kpi-ok"
+            cls: birthMod >= 0 ? "kpi-ok" : "kpi-warn"
         },
         {
             label: "Balanço Energético",
@@ -416,6 +428,14 @@ function renderV04Breakdown(engine, state, result) {
     const corrFactor = Math.max(0, 1 - (state.simulation.corruption || 0));
     const effectivePrivateIncome = wf.grossCreditsPerHour * moraleFactor * corrFactor;
 
+    const birthPct = (demo.birthModifier * 100).toFixed(1);
+    const birthLabel = demo.birthModifier >= 0 ? `+${birthPct}%` : `${birthPct}%`;
+    const birthCls = demo.birthModifier >= 0 ? "kpi-ok" : "kpi-bad";
+
+    const mortPct = (demo.mortalityModifier * 100).toFixed(1);
+    const mortLabel = demo.mortalityModifier <= 0 ? `${mortPct}%` : `+${mortPct}%`;
+    const mortCls = demo.mortalityModifier <= 0 ? "kpi-ok" : "kpi-bad";
+
     panel.innerHTML = `
         <h2>Macroeconomia da Colônia &amp; Mercado de Trabalho (v0.4.0-exp — ${state.workforceModel === "SPLIT_THROTTLE" ? "Candidato A" : "Candidato B"})</h2>
         <div class="breakdown-grid">
@@ -433,9 +453,9 @@ function renderV04Breakdown(engine, state, result) {
             </div>
             <div class="breakdown-box">
                 <h3>Drones &amp; Demografia (Hospital)</h3>
-                <div class="breakdown-line"><span>Custo Drones Ativos:</span><strong class="kpi-warn">-${wf.droneMaintenancePerHour.toFixed(2)} cr/h</strong></div>
-                <div class="breakdown-line"><span>Bônus Natalidade:</span><strong class="kpi-ok">+${(demo.birthBonus * 100).toFixed(1)}%</strong></div>
-                <div class="breakdown-line"><span>Redução Mortalidade:</span><strong class="kpi-ok">-${(demo.mortalityReduction * 100).toFixed(1)}%</strong></div>
+                <div class="breakdown-line"><span>Custo Drones / Cobertura Saúde:</span><strong>-${wf.droneMaintenancePerHour.toFixed(2)} cr/h | ${(demo.healthCoverageRatio * 100).toFixed(0)}%</strong></div>
+                <div class="breakdown-line"><span>Modificador Natalidade:</span><strong class="${birthCls}">${birthLabel}</strong></div>
+                <div class="breakdown-line"><span>Modificador Mortalidade:</span><strong class="${mortCls}">${mortLabel}</strong></div>
             </div>
         </div>
     `;
@@ -669,7 +689,6 @@ function bindStaticEvents() {
         simulator.resetActiveState();
     });
 
-    // Alternador Candidato A vs Candidato B (v0.4.0-exp)
     document.getElementById("btn-model-split").addEventListener("click", () => {
         simulator.updateState((s) => {
             s.workforceModel = "SPLIT_THROTTLE";
@@ -688,7 +707,6 @@ function bindStaticEvents() {
         });
     });
 
-    // Adicionar obra na fila de drones (v0.4.0-exp)
     document.getElementById("btn-add-project").addEventListener("click", () => {
         simulator.updateState((s) => {
             s.drones.activeProjects.push({
@@ -700,7 +718,6 @@ function bindStaticEvents() {
         });
     });
 
-    // Resetar construções para o Starter da versão
     document.getElementById("btn-reset-buildings").addEventListener("click", () => {
         const engine = simulator.getActiveEngine();
         const isV04 = engine.id === "v0.4.0-exp";
@@ -712,7 +729,6 @@ function bindStaticEvents() {
         });
     });
 
-    // Resetar todos os sliders de operação para 100%
     document.getElementById("btn-all-100").addEventListener("click", () => {
         const engine = simulator.getActiveEngine();
         simulator.updateState((s) => {
@@ -723,7 +739,6 @@ function bindStaticEvents() {
         });
     });
 
-    // Bindings genéricos dos inputs numéricos e selects
     const bindNumber = (id, pathFn) => {
         document.getElementById(id).addEventListener("input", (e) => {
             const val = parseFloat(e.target.value);
@@ -767,8 +782,13 @@ function bindStaticEvents() {
     bindNumber("rule-drone-credits", (s, v) => {
         if ("creditCostPerActiveDronePerHour" in s.rules) s.rules.creditCostPerActiveDronePerHour = Math.max(0, v);
     });
+    bindNumber("rule-hosp-birth-pen", (s, v) => {
+        if ("hospitalMissingBirthPenalty" in s.rules) s.rules.hospitalMissingBirthPenalty = Math.max(0, v);
+    });
+    bindNumber("rule-hosp-mort-pen", (s, v) => {
+        if ("hospitalMissingMortalityPenalty" in s.rules) s.rules.hospitalMissingMortalityPenalty = Math.max(0, v);
+    });
 
-    // Modal YAML
     document.getElementById("btn-export-yaml").addEventListener("click", () => {
         document.getElementById("yaml-output").textContent = simulator.exportCurrentYaml();
         document.getElementById("yaml-modal").classList.remove("hidden");
@@ -786,7 +806,6 @@ function bindStaticEvents() {
     });
 }
 
-// Inicialização
 simulator.subscribe((engine, state, result) => {
     syncInputsFromState(engine, state);
     renderDroneProjects(engine, state, result);

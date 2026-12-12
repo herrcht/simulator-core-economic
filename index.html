@@ -31,7 +31,7 @@
     </header>
 
     <div class="info-banner" id="experimental-banner">
-        <strong>Modo Experimental (v0.4.0-exp):</strong> As fórmulas, escalas lineares/exponenciais e modelos de trabalho abaixo são protótipos para calibração e podem sofrer alterações antes do lançamento da v0.4.0.
+        <strong>Modo Experimental (v0.4.0-exp):</strong> Operação <code>0%</code> desativa a estrutura; de <code>100%</code> a <code>125%</code> entra em <strong>Modo Overdrive</strong> (+50% do excedente no ganho positivo; +200% do excedente no custo e desgaste negativo).
     </div>
 
     <main class="layout">
@@ -43,11 +43,11 @@
                 <div class="candidate-tabs">
                     <button type="button" class="candidate-tab active" id="btn-model-split">
                         <strong>Candidato A</strong>
-                        <span>Split &amp; Throttle (0–100%)</span>
+                        <span>Split &amp; Throttle (0–125%)</span>
                     </button>
                     <button type="button" class="candidate-tab" id="btn-model-direct">
                         <strong>Candidato B</strong>
-                        <span>Alocação Direta &amp; Overdrive</span>
+                        <span>Alocação Direta (0–125%)</span>
                     </button>
                 </div>
                 <p class="panel-note" id="model-description"></p>
@@ -122,7 +122,7 @@
                 <div class="grid-2">
                     <label for="rule-pop-growth">
                         <code>basePopGrowthPerHour</code>
-                        <input type="number" id="rule-pop-growth" value="0.0102" min="0" max="1" step="0.0001" />
+                        <input type="number" id="rule-pop-growth" value="0.0082" min="0" max="1" step="0.0001" />
                     </label>
                     <label for="rule-pop-decay">
                         <code>popStarvationDecayPerHour</code>
@@ -162,7 +162,7 @@
                     </label>
                 </div>
 
-                <!-- Regras de Drones (Exclusivo v0.4.0-exp) -->
+                <!-- Regras de Drones & Saúde (Exclusivo v0.4.0-exp) -->
                 <div class="grid-2 rules-subgrid" id="v04-drone-rules">
                     <label for="rule-admin-drones">
                         <code>initialAdminDrones</code>
@@ -170,11 +170,19 @@
                     </label>
                     <label for="rule-drone-tw">
                         <code>energyPerActiveDroneTW</code>
-                        <input type="number" id="rule-drone-tw" value="0.004" min="0" step="0.001" />
+                        <input type="number" id="rule-drone-tw" value="0.001" min="0" step="0.001" />
                     </label>
-                    <label class="span-2" for="rule-drone-credits">
+                    <label for="rule-drone-credits">
                         <code>creditCostPerActiveDronePerHour</code>
                         <input type="number" id="rule-drone-credits" value="2.5" min="0" step="0.5" />
+                    </label>
+                    <label for="rule-hosp-birth-pen">
+                        <code>hospitalMissingBirthPenalty</code>
+                        <input type="number" id="rule-hosp-birth-pen" value="0.30" min="0" max="1" step="0.05" />
+                    </label>
+                    <label class="span-2" for="rule-hosp-mort-pen">
+                        <code>hospitalMissingMortalityPenalty</code>
+                        <input type="number" id="rule-hosp-mort-pen" value="0.30" min="0" max="2" step="0.05" />
                     </label>
                 </div>
             </section>
