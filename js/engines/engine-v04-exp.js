@@ -37,30 +37,31 @@ export function computeAsymmetricFactors(ratio) {
 }
 
 /**
- * Catálogo calibrado para v0.4.0-exp:
- * - População em BILHÕES (0.0010 = 1 milhão de hab.; 0.0001 = 100 mil hab.)
- * - Energia em TERAWATTS (0.0400 TW = 40 GW; 0.0050 TW = 5 GW)
- * - Setor Público: todas exceto MARKET e INDUSTRY (geram custo operacional em créditos/h)
- * - Setor Privado: MARKET e INDUSTRY (geram receita tributária/comercial por trabalhador/h)
+ * Catálogo v0.4.0-exp com a MESMA base matemática e coeficientes de v0.2.0 / v0.3.x,
+ * apenas com mudança visual de escala:
+ * - População, Habitação, Cobertura Médica e Vagas em BILHÕES (100 = 100 Bi; 10 = 10 Bi; 0.1 = 0,1 Bi)
+ * - Energia em TERAWATTS (40 = 40 TW; 5 = 5 TW)
+ * - Setor Público: todas exceto MARKET e INDUSTRY (custo operacional em créditos/h)
+ * - Setor Privado: MARKET e INDUSTRY (receita comercial/industrial por trabalhador/h)
  */
 export const BUILDINGS_V04 = {
     ADMINISTRATIVE_CENTER: {
         label: "Centro Administrativo",
         sector: "PUBLIC",
         vital: false,
-        baseResourceCosts: { CONSTRUCTION_MATERIALS: 120, MINERALS: 40 },
-        baseCreditCost: 100,
+        baseResourceCosts: { CONSTRUCTION_MATERIALS: 180, MINERALS: 40 },
+        baseCreditCost: 327,
         baseBuildSeconds: 60,
         costMultiplier: 1.50,
         timeMultiplier: 1.40,
         baseEnergyProductionTW: 0,
-        baseEnergyConsumptionTW: 0.0050,
+        baseEnergyConsumptionTW: 10,
         baseProductionPerHour: {},
         baseConsumptionPerHour: {},
         baseStorageBonus: 1000,
-        baseHousingBonusBi: 0,
-        baseJobSlotsBi: 0.0002, // 200 mil servidores administrativos
-        publicOperatingBaseCostPerHour: 1.5,
+        baseHousingBonusBi: 25,
+        baseJobSlotsBi: 1,
+        publicOperatingBaseCostPerHour: 15,
         creditPerWorkerPerHour: 0,
         birthRateBonusPerLevel: 0,
         mortalityReductionPerLevel: 0,
@@ -72,17 +73,17 @@ export const BUILDINGS_V04 = {
         sector: "PUBLIC",
         vital: false,
         baseResourceCosts: { CONSTRUCTION_MATERIALS: 60, MINERALS: 10 },
-        baseCreditCost: 40,
+        baseCreditCost: 84,
         baseBuildSeconds: 40,
         costMultiplier: 1.42,
         timeMultiplier: 1.32,
         baseEnergyProductionTW: 0,
-        baseEnergyConsumptionTW: 0.0040,
+        baseEnergyConsumptionTW: 4,
         baseProductionPerHour: {},
         baseConsumptionPerHour: {},
         baseStorageBonus: 0,
-        baseHousingBonusBi: 0.0025, // 2,5 milhões de habitantes por nível base
-        baseJobSlotsBi: 0.0001,
+        baseHousingBonusBi: 150,
+        baseJobSlotsBi: 0.0005,
         publicOperatingBaseCostPerHour: 0.8,
         creditPerWorkerPerHour: 0,
         birthRateBonusPerLevel: 0,
@@ -94,18 +95,18 @@ export const BUILDINGS_V04 = {
         label: "Usina de Energia",
         sector: "PUBLIC",
         vital: true,
-        baseResourceCosts: { CONSTRUCTION_MATERIALS: 70, MINERALS: 30 },
-        baseCreditCost: 50,
+        baseResourceCosts: { CONSTRUCTION_MATERIALS: 15, MINERALS: 10 },
+        baseCreditCost: 17,
         baseBuildSeconds: 50,
         costMultiplier: 1.45,
         timeMultiplier: 1.35,
-        baseEnergyProductionTW: 0.0600, // 60 GW
+        baseEnergyProductionTW: 40,
         baseEnergyConsumptionTW: 0,
         baseProductionPerHour: {},
         baseConsumptionPerHour: {},
         baseStorageBonus: 0,
         baseHousingBonusBi: 0,
-        baseJobSlotsBi: 0.0001,
+        baseJobSlotsBi: 0.5,
         publicOperatingBaseCostPerHour: 1.2,
         creditPerWorkerPerHour: 0,
         birthRateBonusPerLevel: 0,
@@ -117,18 +118,18 @@ export const BUILDINGS_V04 = {
         label: "Estação de Tratamento de Água",
         sector: "PUBLIC",
         vital: true,
-        baseResourceCosts: { CONSTRUCTION_MATERIALS: 65, MINERALS: 20 },
-        baseCreditCost: 45,
+        baseResourceCosts: { CONSTRUCTION_MATERIALS: 15, MINERALS: 10 },
+        baseCreditCost: 13,
         baseBuildSeconds: 50,
         costMultiplier: 1.45,
         timeMultiplier: 1.35,
         baseEnergyProductionTW: 0,
-        baseEnergyConsumptionTW: 0.0060,
-        baseProductionPerHour: { WATER: 80 },
+        baseEnergyConsumptionTW: 4,
+        baseProductionPerHour: { WATER: 60 },
         baseConsumptionPerHour: {},
         baseStorageBonus: 0,
         baseHousingBonusBi: 0,
-        baseJobSlotsBi: 0.0001,
+        baseJobSlotsBi: 0.005,
         publicOperatingBaseCostPerHour: 1.0,
         creditPerWorkerPerHour: 0,
         birthRateBonusPerLevel: 0,
@@ -140,14 +141,14 @@ export const BUILDINGS_V04 = {
         label: "Fazenda Hidropônica",
         sector: "PUBLIC",
         vital: true,
-        baseResourceCosts: { CONSTRUCTION_MATERIALS: 75, MINERALS: 15 },
-        baseCreditCost: 50,
+        baseResourceCosts: { CONSTRUCTION_MATERIALS: 18, MINERALS: 10 },
+        baseCreditCost: 12,
         baseBuildSeconds: 50,
         costMultiplier: 1.45,
         timeMultiplier: 1.35,
         baseEnergyProductionTW: 0,
-        baseEnergyConsumptionTW: 0.0060,
-        baseProductionPerHour: { FOOD: 80 },
+        baseEnergyConsumptionTW: 7,
+        baseProductionPerHour: { FOOD: 75 },
         baseConsumptionPerHour: { WATER: 15 },
         baseStorageBonus: 0,
         baseHousingBonusBi: 0,
@@ -163,41 +164,41 @@ export const BUILDINGS_V04 = {
         label: "Maternidade & Hospital",
         sector: "PUBLIC",
         vital: false,
-        baseResourceCosts: { CONSTRUCTION_MATERIALS: 95, MINERALS: 30 },
-        baseCreditCost: 85,
+        baseResourceCosts: { CONSTRUCTION_MATERIALS: 120, MINERALS: 55 },
+        baseCreditCost: 185,
         baseBuildSeconds: 65,
         costMultiplier: 1.46,
         timeMultiplier: 1.36,
         baseEnergyProductionTW: 0,
-        baseEnergyConsumptionTW: 0.0070,
+        baseEnergyConsumptionTW: 7,
         baseProductionPerHour: {},
         baseConsumptionPerHour: { WATER: 5 },
         baseStorageBonus: 0,
         baseHousingBonusBi: 0,
-        baseJobSlotsBi: 0.0002, // 200 mil profissionais de saúde
+        baseJobSlotsBi: 0.1,
         publicOperatingBaseCostPerHour: 2.2,
         creditPerWorkerPerHour: 0,
         birthRateBonusPerLevel: 0.25,      // +25% natalidade base por nível (escalado)
         mortalityReductionPerLevel: 0.20,  // -20% mortalidade por nível (escalado até cap)
-        baseHealthCoverageBi: 0.0030,      // Atende até 3 milhões de hab. no nível 1 (100% ativo)
+        baseHealthCoverageBi: 150,         // Atende até 150 bilhões de hab. no nível 1 (100% ativo)
         baseDroneCapacityBonus: 0
     },
     DRONE_HUB: {
         label: "Central de Drones",
         sector: "PUBLIC",
         vital: false,
-        baseResourceCosts: { CONSTRUCTION_MATERIALS: 110, MINERALS: 45 },
-        baseCreditCost: 90,
+        baseResourceCosts: { CONSTRUCTION_MATERIALS: 250, MINERALS: 50 },
+        baseCreditCost: 250,
         baseBuildSeconds: 60,
         costMultiplier: 1.48,
         timeMultiplier: 1.36,
         baseEnergyProductionTW: 0,
-        baseEnergyConsumptionTW: 0.0050,
+        baseEnergyConsumptionTW: 5,
         baseProductionPerHour: {},
         baseConsumptionPerHour: {},
         baseStorageBonus: 0,
         baseHousingBonusBi: 0,
-        baseJobSlotsBi: 0.0001,
+        baseJobSlotsBi: 0.1,
         publicOperatingBaseCostPerHour: 1.4,
         creditPerWorkerPerHour: 0,
         birthRateBonusPerLevel: 0,
@@ -209,18 +210,18 @@ export const BUILDINGS_V04 = {
         label: "Complexo de Mineração",
         sector: "PUBLIC",
         vital: false,
-        baseResourceCosts: { CONSTRUCTION_MATERIALS: 80, MINERALS: 25 },
-        baseCreditCost: 60,
-        baseBuildSeconds: 55,
+        baseResourceCosts: { CONSTRUCTION_MATERIALS: 12, MINERALS: 5 },
+        baseCreditCost: 15,
+        baseBuildSeconds: 60,
         costMultiplier: 1.45,
         timeMultiplier: 1.35,
         baseEnergyProductionTW: 0,
-        baseEnergyConsumptionTW: 0.0080,
-        baseProductionPerHour: { MINERALS: 65 },
+        baseEnergyConsumptionTW: 8,
+        baseProductionPerHour: { MINERALS: 55 },
         baseConsumptionPerHour: {},
         baseStorageBonus: 0,
         baseHousingBonusBi: 0,
-        baseJobSlotsBi: 0.0001,
+        baseJobSlotsBi: 0.5,
         publicOperatingBaseCostPerHour: 1.3,
         creditPerWorkerPerHour: 0,
         birthRateBonusPerLevel: 0,
@@ -232,18 +233,18 @@ export const BUILDINGS_V04 = {
         label: "Fábrica de Materiais",
         sector: "PUBLIC",
         vital: false,
-        baseResourceCosts: { CONSTRUCTION_MATERIALS: 90, MINERALS: 35 },
-        baseCreditCost: 70,
+        baseResourceCosts: { CONSTRUCTION_MATERIALS: 15, MINERALS: 10 },
+        baseCreditCost: 15,
         baseBuildSeconds: 60,
         costMultiplier: 1.45,
         timeMultiplier: 1.35,
         baseEnergyProductionTW: 0,
-        baseEnergyConsumptionTW: 0.0100,
-        baseProductionPerHour: { CONSTRUCTION_MATERIALS: 55 },
+        baseEnergyConsumptionTW: 10,
+        baseProductionPerHour: { CONSTRUCTION_MATERIALS: 45 },
         baseConsumptionPerHour: { MINERALS: 20 },
         baseStorageBonus: 0,
         baseHousingBonusBi: 0,
-        baseJobSlotsBi: 0.0001,
+        baseJobSlotsBi: 0.1,
         publicOperatingBaseCostPerHour: 1.5,
         creditPerWorkerPerHour: 0,
         birthRateBonusPerLevel: 0,
@@ -252,22 +253,22 @@ export const BUILDINGS_V04 = {
         baseDroneCapacityBonus: 0
     },
     WAREHOUSE: {
-        label: "Armazém Colonial",
+        label: "Armazém Planetário",
         sector: "PUBLIC",
         vital: false,
-        baseResourceCosts: { CONSTRUCTION_MATERIALS: 85, MINERALS: 20 },
-        baseCreditCost: 50,
-        baseBuildSeconds: 45,
+        baseResourceCosts: { CONSTRUCTION_MATERIALS: 100, MINERALS: 20 },
+        baseCreditCost: 60,
+        baseBuildSeconds: 50,
         costMultiplier: 1.48,
         timeMultiplier: 1.30,
         baseEnergyProductionTW: 0,
-        baseEnergyConsumptionTW: 0.0020,
+        baseEnergyConsumptionTW: 2,
         baseProductionPerHour: {},
         baseConsumptionPerHour: {},
         baseStorageBonus: 1500,
         baseHousingBonusBi: 0,
-        baseJobSlotsBi: 0.00005,
-        publicOperatingBaseCostPerHour: 0.6,
+        baseJobSlotsBi: 0.005,
+        publicOperatingBaseCostPerHour: 1,
         creditPerWorkerPerHour: 0,
         birthRateBonusPerLevel: 0,
         mortalityReductionPerLevel: 0,
@@ -278,20 +279,20 @@ export const BUILDINGS_V04 = {
         label: "Mercado Colonial",
         sector: "PRIVATE",
         vital: false,
-        baseResourceCosts: { CONSTRUCTION_MATERIALS: 100, MINERALS: 20 },
-        baseCreditCost: 120,
-        baseBuildSeconds: 70,
+        baseResourceCosts: { CONSTRUCTION_MATERIALS: 20, MINERALS: 5 },
+        baseCreditCost: 12,
+        baseBuildSeconds: 35,
         costMultiplier: 1.48,
         timeMultiplier: 1.35,
         baseEnergyProductionTW: 0,
-        baseEnergyConsumptionTW: 0.0060,
+        baseEnergyConsumptionTW: 4,
         baseProductionPerHour: {},
-        baseConsumptionPerHour: { FOOD: 8, WATER: 8 },
+        baseConsumptionPerHour: { FOOD: 3, WATER: 2 },
         baseStorageBonus: 0,
         baseHousingBonusBi: 0,
-        baseJobSlotsBi: 0.0006, // 600 mil trabalhadores comerciais
+        baseJobSlotsBi: 150,
         publicOperatingBaseCostPerHour: 0,
-        creditPerWorkerPerHour: 35000, // 0.0006 Bi * 35.000 = 21.0 cr/h (100% ocupado)
+        creditPerWorkerPerHour: 400,
         birthRateBonusPerLevel: 0,
         mortalityReductionPerLevel: 0,
         baseHealthCoverageBi: 0,
@@ -301,20 +302,20 @@ export const BUILDINGS_V04 = {
         label: "Indústria Pesada",
         sector: "PRIVATE",
         vital: false,
-        baseResourceCosts: { CONSTRUCTION_MATERIALS: 140, MINERALS: 60 },
-        baseCreditCost: 150,
+        baseResourceCosts: { CONSTRUCTION_MATERIALS: 12, MINERALS: 5 },
+        baseCreditCost: 10,
         baseBuildSeconds: 90,
         costMultiplier: 1.50,
         timeMultiplier: 1.38,
         baseEnergyProductionTW: 0,
-        baseEnergyConsumptionTW: 0.0140,
+        baseEnergyConsumptionTW: 14,
         baseProductionPerHour: {},
         baseConsumptionPerHour: { MINERALS: 15 },
         baseStorageBonus: 0,
         baseHousingBonusBi: 0,
-        baseJobSlotsBi: 0.0010, // 1 milhão de operários industriais
+        baseJobSlotsBi: 200,
         publicOperatingBaseCostPerHour: 0,
-        creditPerWorkerPerHour: 55000, // 0.0010 Bi * 55.000 = 55.0 cr/h (100% ocupado)
+        creditPerWorkerPerHour: 450,
         birthRateBonusPerLevel: 0,
         mortalityReductionPerLevel: 0,
         baseHealthCoverageBi: 0,
@@ -324,14 +325,7 @@ export const BUILDINGS_V04 = {
 
 export const STARTER_BUILDINGS_V04 = [
     "ADMINISTRATIVE_CENTER",
-    "HOUSING",
-    "POWER_PLANT",
-    "WATER_TREATMENT_PLANT",
-    "HYDROPONIC_FARM",
-    "MINING_COMPLEX",
-    "MATERIAL_FACTORY",
-    "HOSPITAL",
-    "MARKET"
+    "POWER_PLANT"
 ];
 
 /**
@@ -465,27 +459,27 @@ export const engineV04Exp = {
                 corruption: 0.0
             },
             starter: {
-                population: 0.0020, // 2 milhões de habitantes (0.0020 Bi)
-                credits: 500,
-                food: 300,
-                water: 300,
-                materials: 400,
-                minerals: 250
+                population: 10, // 10 bilhões (mesmo valor numérico dos motores anteriores; pode reduzir para 10 ou 0.1)
+                credits: 5000,
+                food: 20,
+                water: 20,
+                materials: 750,
+                minerals: 750
             },
             rules: {
                 levelGrowthBase: 1.12,
                 minBuildDurationSeconds: 3,
-                foodPerCapitaPerHour: 15000, // 0.0020 Bi * 15000 = 30.0 Comida/h
-                waterPerCapitaPerHour: 15000, // 0.0020 Bi * 15000 = 30.0 Água/h
+                foodPerCapitaPerHour: 0.05,
+                waterPerCapitaPerHour: 0.05,
                 basePopGrowthPerHour: 0.0082,
                 popStarvationDecayPerHour: 0.0195,
                 hospitalMissingBirthPenalty: 0.30,      // -30% natalidade sem hospital/cobertura 0%
                 hospitalMissingMortalityPenalty: 0.30,  // +30% mortalidade por escassez sem hospital
                 minStorageCapacity: 500,
-                minPopulation: 0.0001, // 100 mil sobreviventes
+                minPopulation: 0.5, // 0.5 bilhões de sobreviventes (mesmo valor mínimo dos motores anteriores)
                 minEnergyEfficiency: 0.25,
                 initialAdminDrones: 5,
-                energyPerActiveDroneTW: 0.0010, // 1 GW por drone ativo
+                energyPerActiveDroneTW: 1,
                 creditCostPerActiveDronePerHour: 2.5
             },
             drones: {
@@ -683,7 +677,6 @@ export const engineV04Exp = {
                     } else {
                         privateSlotsBi += op.slotsBi;
                         privateWorkersBi += op.workersBi;
-                        // Receita comercial/industrial escala com outputFactor (no overdrive, trabalhador extra rende 50%)
                         grossPrivateCreditsPerHour += (op.maxSlotsBi * op.outputFactor) * spec.creditPerWorkerPerHour;
                     }
                 }
@@ -728,8 +721,6 @@ export const engineV04Exp = {
             const netCreditsPerHour = round4(netPrivateRevenue - publicMaintenancePerHour - droneMaintenancePerHour);
 
             // Modificadores do Hospital:
-            // - Bônus positivo usa outputFactor (overdrive rende apenas 50% do excedente)
-            // - Penalidade negativa por falta/sobrecarga usa inputFactor (overdrive dobra o desgaste/penalidade)
             const hospOp = ops.HOSPITAL;
             const hospSpec = BUILDINGS_V04.HOSPITAL;
             const hospitalActive = Boolean(hospOp && hospOp.active);
@@ -753,7 +744,6 @@ export const engineV04Exp = {
                     0.85
                 );
 
-                // Se hospital estiver em overdrive, desgaste médico agrava a penalidade por descobertura via inputFactor
                 const overdrivePenaltyScale = hospOp.overdrive ? hospOp.inputFactor : 1.0;
                 const uncoveredRatio = 1.0 - healthCoverageRatio;
 
@@ -975,7 +965,7 @@ herrcht:
       water: ${starter.water}
       construction-materials: ${starter.materials}
       minerals: ${starter.minerals}
-      population-billions: ${starter.population}
+      population: ${starter.population}
       buildings:
 ${activeStarterBuildings}
     economy:
@@ -993,7 +983,7 @@ ${activeStarterBuildings}
         hospital-missing-birth-penalty: ${rules.hospitalMissingBirthPenalty}
         hospital-missing-mortality-penalty: ${rules.hospitalMissingMortalityPenalty}
         min-storage-capacity: ${rules.minStorageCapacity}
-        min-population-billions: ${rules.minPopulation}
+        min-population: ${rules.minPopulation}
         min-energy-efficiency: ${rules.minEnergyEfficiency}
         initial-admin-drones: ${rules.initialAdminDrones}
         energy-per-active-drone-tw: ${rules.energyPerActiveDroneTW}
